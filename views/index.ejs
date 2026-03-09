@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Kanban Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-8 font-sans text-slate-800">
+
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-center text-indigo-600">Papan Distribusi Tugas</h1>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
+            <form action="/tambah" method="POST" class="flex gap-4 items-center">
+    <input type="text" name="nama_tugas" placeholder="Deskripsi Tugas" required class="border border-slate-300 p-2 rounded-lg flex-1 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+    <input type="text" name="pic" placeholder="Nama PIC" required class="border border-slate-300 p-2 rounded-lg w-1/5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+    
+    <input type="date" name="deadline" required class="border border-slate-300 p-2 rounded-lg w-1/5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+    
+    <button type="submit" class="bg-indigo-500 text-white px-6 py-2 rounded-lg hover:bg-indigo-600 font-semibold transition">Tambah</button>
+</form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <div class="bg-slate-200 p-4 rounded-xl min-h-[300px]">
+                <h2 class="font-bold text-lg mb-4 text-slate-700 border-b-2 border-slate-300 pb-2">📋 To Do</h2>
+                <% todo.forEach(item => { %>
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3 border-l-4 border-red-400">
+                        <p class="font-medium text-slate-800 mb-2"><%= item.nama_tugas %></p>
+            <% 
+    let isOverdue = false;
+    let formattedDate = "Tidak ada deadline";
+    
+    if (item.deadline) {
+        // Ambil tanggal hari ini dan reset jamnya ke 00:00:00
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); 
+        
+        const deadlineDate = new Date(item.deadline);
+        
+        // Cek apakah deadline lebih kecil (sudah lewat) dari hari ini
+        isOverdue = deadlineDate < today;
+        
+        // Format tanggal agar lebih rapi (misal: 15 Mar 2026)
+        formattedDate = deadlineDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+%>
+
+<% if(item.deadline) { %>
+    <p class="text-xs mb-3 flex items-center gap-1 
+        <%= isOverdue ? 'text-red-600 font-bold bg-red-100 px-2 py-1 rounded-md inline-flex' : 'text-slate-500 font-medium' %>">
+        
+        <% if (isOverdue) { %>
+            ⚠️ Terlambat: <%= formattedDate %>
+        <% } else { %>
+            📅 <%= formattedDate %>
+        <% } %>
+    </p>
+<% } else { %>
+    <p class="text-xs text-slate-400 mb-3">📅 <%= formattedDate %></p>
+<% } %>
+
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="bg-slate-100 px-2 py-1 rounded text-slate-600 font-semibold">👤 <%= item.pic %></span>
+                            <div class="space-x-2">
+                                <a href="/update/<%= item.id %>/Doing" class="text-blue-500 hover:text-blue-700" title="Mulai Kerjakan">➡️</a>
+                                <a href="/edit/<%= item.id %>" class="text-amber-500 hover:text-amber-600" title="Edit">✏️</a>
+                                <a href="/hapus/<%= item.id %>" class="text-red-500 hover:text-red-700" title="Hapus">🗑️</a>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="bg-blue-100 p-4 rounded-xl min-h-[300px]">
+                <h2 class="font-bold text-lg mb-4 text-blue-800 border-b-2 border-blue-200 pb-2">⏳ Doing</h2>
+                <% doing.forEach(item => { %>
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3 border-l-4 border-blue-400">
+                        <p class="font-medium text-slate-800 mb-2"><%= item.nama_tugas %></p>
+                        <% 
+    let isOverdue = false;
+    let formattedDate = "Tidak ada deadline";
+    
+    if (item.deadline) {
+        // Ambil tanggal hari ini dan reset jamnya ke 00:00:00
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); 
+        
+        const deadlineDate = new Date(item.deadline);
+        
+        // Cek apakah deadline lebih kecil (sudah lewat) dari hari ini
+        isOverdue = deadlineDate < today;
+        
+        // Format tanggal agar lebih rapi (misal: 15 Mar 2026)
+        formattedDate = deadlineDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+%>
+
+<% if(item.deadline) { %>
+    <p class="text-xs mb-3 flex items-center gap-1 
+        <%= isOverdue ? 'text-red-600 font-bold bg-red-100 px-2 py-1 rounded-md inline-flex' : 'text-slate-500 font-medium' %>">
+        
+        <% if (isOverdue) { %>
+            ⚠️ Terlambat: <%= formattedDate %>
+        <% } else { %>
+            📅 <%= formattedDate %>
+        <% } %>
+    </p>
+<% } else { %>
+    <p class="text-xs text-slate-400 mb-3">📅 <%= formattedDate %></p>
+<% } %>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="bg-slate-100 px-2 py-1 rounded text-slate-600 font-semibold">👤 <%= item.pic %></span>
+                            <div class="space-x-2">
+                                <a href="/update/<%= item.id %>/To Do" class="text-slate-400 hover:text-slate-600" title="Kembalikan">⬅️</a>
+                                <a href="/edit/<%= item.id %>" class="text-amber-500 hover:text-amber-600" title="Edit">✏️</a>
+                                <a href="/update/<%= item.id %>/Done" class="text-green-500 hover:text-green-700" title="Selesai">➡️</a>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="bg-green-100 p-4 rounded-xl min-h-[300px]">
+                <h2 class="font-bold text-lg mb-4 text-green-800 border-b-2 border-green-200 pb-2">✅ Done</h2>
+                <% done.forEach(item => { %>
+                    <div class="bg-white p-4 rounded-lg shadow-sm mb-3 border-l-4 border-green-400 opacity-75">
+                        <p class="font-medium text-slate-800 line-through mb-2"><%= item.nama_tugas %></p>
+                        <% if(item.deadline) { %>
+    <p class="text-xs text-emerald-600 font-medium mb-3">
+        📅 <%= new Date(item.deadline).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+    </p>
+<% } %>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="bg-slate-100 px-2 py-1 rounded text-slate-600 font-semibold">👤 <%= item.pic %></span>
+                            <div class="space-x-2">
+                                <a href="/update/<%= item.id %>/Doing" class="text-slate-400 hover:text-slate-600" title="Revisi">⬅️</a>
+                                <a href="/edit/<%= item.id %>" class="text-amber-500 hover:text-amber-600" title="Edit">✏️</a>
+                                <a href="/hapus/<%= item.id %>" class="text-red-500 hover:text-red-700" title="Hapus">🗑️</a>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
